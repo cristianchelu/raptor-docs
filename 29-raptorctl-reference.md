@@ -249,6 +249,17 @@ raptorctl rsd clients                          # ...,"backchannel":{"codec":"opu
 
 ---
 
+### ISP Motion Map (`[motion_map]`, T31)
+
+| Command | Description |
+|---------|-------------|
+| `motion-map-status` | `motion`, moving-block count, up to 8 boxes in stream1 pixels, and `mask`: the moving bit of every block, row-padded, base64 |
+| `motion-map` | The same plus `map`: the raw map as hex, one byte per block (too large for raptorctl's reply buffer; use the socket) |
+| `motion-map-set` | JSON keys `threshold`, `min_blocks`, `gap`, `delay_ms` change the running values |
+| `motion-map-stats` | Reads, map changes and thread CPU since the last call, then reset |
+
+---
+
 ## 6. RAD -- Audio Daemon
 
 ### Audio Input

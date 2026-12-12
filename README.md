@@ -41,5 +41,6 @@ Architecture docs, design notes, SDK reference, and API documentation for the
 
 ### Development
 - [32 - NN Pipeline](32-nn-pipeline-design.md) - rvd frame ring, rai, engines, model trust
+- [33 - ISP Motion Map](33-isp-motion-map.md) - the T31 3D-NR per-block motion map: layout, cost, vs IVS move (PoC)
 - [99 - Dev Guide](99-dev-guide.md) - Development workflow and conventions
 - [Contributing](CONTRIBUTING.md) - What a pull request must carry, and what gets declined

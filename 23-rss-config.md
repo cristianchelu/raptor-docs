@@ -849,6 +849,22 @@ Motion detection for RMD (state machine) and RVD (IVS pipeline).
 
 ---
 
+### `[motion_map]`
+
+Motion from the ISP's own 3D-NR motion map (T31 only; see [33-isp-motion-map.md](33-isp-motion-map.md)).
+RVD reads it once per stream1 frame, beside any `[motion]` algorithm.
+
+| Key | Type | Default | Description |
+|-----|------|---------|-------------|
+| `enabled` | bool | `false` | Start the motion-map thread |
+| `threshold` | int | `128` | A block below this value counts as moving (1-256; 255 = still) |
+| `min_blocks` | int | `2` | Smaller groups of moving blocks are not boxed |
+| `gap` | int | `1` | Still blocks bridged when grouping (0-4; 0 = 4-connected) |
+| `hold_ms` | int | `2000` | `motion` stays true this long after the last box |
+| `delay_ms` | int | `24` | Read this long after each frame (0-199), between the ISP's writes |
+
+---
+
 ### `[track]`
 
 PTZ tracking in RMD: while `[motion]` is active with `algorithm = yolo`,
