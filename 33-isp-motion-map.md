@@ -34,11 +34,18 @@ All offsets are from the ISP core at 0x13300000. Everything the reader needs is 
 | 0x7824 | 0x900 = 2304 | luma reference stride = frame width |
 | 0x7828 | 0x02CD9000 | chroma reference frame |
 | **0x7830** | **0x02E45800** | **MDNS buffer: the motion map is at +0x48** |
-| **0x7834** | **0x48 = 72** | **map row stride = columns** |
+| **0x7834** | **0x48 = 72** | **map row stride: ⌈width / 32⌉ rounded up to 8** |
 | 0x789c | [31:16] 0x510 = 1296 | frame height → rows = ⌈1296 / 16⌉ = 81 |
 | 0x7b00 | changes constantly | progress counter (two fields that always sum to 64). It ignores motion (\|r\| < 0.06) |
 
-- **Map:** `buffer + 0x48`, 81 rows × 72 bytes (5,832 bytes), row-major.
+- **Map:** the buffer is ⌈height / 16⌉ + 1 rows of `stride` bytes. Row 0 is a header (zero here), and rows 1…81
+  hold the map, ⌈width / 32⌉ = 72 bytes each. On this sensor the map starts at `buffer + 0x48`, which is one row
+  in.
+- **Credit:** this layout rule is the one [open-tx-isp](https://github.com/Lu-Fi/open-tx-isp) programs in
+  `tx_isp_mdns_layout_build()`, where the region is called the MDNS "reference" banks. Neither open-tx-isp nor
+  openimp reads it as motion.
+- **Banks:** with `isp_memopt = 0` the driver sets up four banks (0x7830/40/48/50). With `isp_memopt` set, as on
+  this camera, all four point at one buffer. Which bank holds the newest map in the four-bank case is untested.
 - **After the map:** three zero rows, then an unrelated striped table.
 - **Coverage:** the map covers the full sensor frame. Neither framesource crops on this camera, so block (c, r)
   maps linearly to stream pixels.
