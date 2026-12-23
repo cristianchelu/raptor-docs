@@ -873,7 +873,7 @@ Motion detection for RMD (state machine) and RVD (IVS pipeline).
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `model` | string | `/usr/share/models/magik_model_yolov5.bin` | Model path |
+| `model` | string | `/usr/share/models/magik_model_yolov5.bin` | Model path. A JZDL model, or an `.ogx` one where raptor-hal is built with `OGX=1` (T31) |
 | `num_classes` | int | `4` | Number of classes (must match model) |
 | `conf_threshold` | int | `40` | Confidence threshold (0-100%) |
 | `nms_threshold` | int | `50` | NMS threshold (0-100%) |

@@ -1968,7 +1968,7 @@ Separate steps, so a model that is not a detector needs neither.
 | Function | Contract |
 |---|---|
 | `hal_nn_resize_create(src_w, src_h, dst_w, dst_h)`, `hal_nn_resize_nv12(r, nv12, rgb)`, `hal_nn_resize_free(r)` | NV12 frame to the model's RGB input, bilinear stretch; matches `jzdl::resize` exactly for the 640x360 to 416x320 / 320x416 sizes raptor uses. |
-| `hal_nn_yolo_create(param, input, heads, nheads)` | YOLOv5-style anchor heads (the shared decode). Thresholds, anchors and class count come from `param` (the `[motion]` keys). Checks the model's heads once: F32, HWC, c = 3 x (5 + classes), strides 8/16/32 of the input, in any order. NULL, logged, if they don't fit. |
+| `hal_nn_yolo_create(param, input, heads, nheads)` | YOLOv5-style anchor heads (the shared decode). Thresholds, anchors and class count come from `param` (the `[motion]` keys). Checks the model's heads once: F32, HWC, c = 3 x (5 + classes), strides 8/16/32 of the input, in any order. NULL, logged, if they don't fit. If every head's name starts with `ltrb` the heads are anchor-free: c = 5 + classes (objectness, left, top, right, bottom, class scores), one box per cell, each side `softplus(v) * stride` from the cell's centre, and the anchors are not used. |
 | `hal_nn_yolo_decode(y, data, frame_w, frame_h, result)` | Takes the heads' data in that order (`hal_nn_run`'s `out[]`), scales boxes from the model input to `frame_w` x `frame_h` as a stretch. |
 | `hal_nn_yolo_free(y)` | Releases the decoder. |
 
@@ -1977,6 +1977,13 @@ Separate steps, so a model that is not a detector needs neither.
 | Backend | Build | Platforms |
 |---|---|---|
 | ojzdl (open, CPU SIMD) | `OJZDL=1` | T31 (MXU2), T41 (MXU3) |
+| ogx (open, CPU SIMD) | `OGX=1`, with `OJZDL=1` | T31 (MXU2) |
+
+A build with both takes either kind of file. ogx runs `.ogx` models, which
+[thingino-ai](https://github.com/Small6oy/thingino-ai)'s `tools/onnx2ogx`
+converts from ONNX: one 8-bit RGB image input and up to 8 outputs. Both
+backends run the model once on a grey frame when it loads, so one that
+cannot run is refused there.
 
 The backend vtable is internal (`src/hal_nn_internal.h`): a new engine
 (onna for the T41 NNA, #25) is one entry in `src/hal_nn.c`, with no API

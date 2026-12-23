@@ -163,6 +163,13 @@ Drop-in model support: any YOLOv5s model converted via Ingenic
 TransformKit works — the anchor and stride layout is standard across
 YOLOv5s variants.
 
+With raptor-hal built `OJZDL=1` the same models run on ojzdl, without
+`libjzdl.m.so`. With `OGX=1` as well (T31), `model` may also be an `.ogx`
+file, converted from ONNX by thingino-ai's `tools/onnx2ogx`; the file's
+content decides the engine, not its name. Its heads are YOLOv5-style, or
+anchor-free when named `ltrb...` ([10-hal-api.md](10-hal-api.md),
+section 10.3). `num_classes` must match the model, as for any other.
+
 ---
 
 ## OSD Bounding Box Overlay
