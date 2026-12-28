@@ -857,11 +857,12 @@ RVD reads it once per stream1 frame, beside any `[motion]` algorithm.
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `enabled` | bool | `false` | Start the motion-map thread |
-| `threshold` | int | `128` | A block below this value counts as moving (1-256; 255 = still) |
-| `min_blocks` | int | `2` | Smaller groups of moving blocks are not boxed |
+| `threshold` | int | `8` | A block is moving if it moved within this many frames (1-15; 1 = this frame only) |
+| `min_blocks` | int | `4` | Smaller groups of moving blocks are not boxed |
 | `gap` | int | `1` | Still blocks bridged when grouping (0-4; 0 = 4-connected) |
 | `hold_ms` | int | `2000` | `motion` stays true this long after the last box |
 | `delay_ms` | int | `24` | Read this long after each frame (0-199), between the ISP's writes |
+| `settle_ms` | int | `700` | Report nothing for this long after the ISP changed the block size (0-5000) |
 
 ---
 
