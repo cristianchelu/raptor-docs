@@ -55,8 +55,22 @@ All offsets are from the ISP core at 0x13300000. Everything the reader needs is 
 - **Credit:** this layout rule is the one [open-tx-isp](https://github.com/Lu-Fi/open-tx-isp) programs in
   `tx_isp_mdns_layout_build()`, where the region is called the MDNS "reference" banks. Neither open-tx-isp nor
   openimp reads it as motion.
-- **Banks:** with `isp_memopt = 0` the driver sets up four banks (0x7830/40/48/50). With `isp_memopt` set, as on
-  this camera, all four point at one buffer. Which bank holds the newest map in the four-bank case is untested.
+- **Banks:** with `isp_memopt = 1`, as on this camera, there is one buffer. With `isp_memopt = 0` the driver sets up four, and each
+  holds a map of its own on a grid shifted by half a block (measured on 2026-12-29):
+
+  | address | stride | grid register | shift | map starts at |
+  |---|---|---|---|---|
+  | 0x7830 | 0x7834 | 0x7874 | none | row 1 |
+  | 0x7840 | 0x7844 | 0x788c | half a block down | row 0 |
+  | 0x7848 | 0x784c | 0x78a4 | half a block right | row 0 |
+  | 0x7850 | 0x7854 | 0x78bc | half a block down and right | row 0 |
+
+  - `sta_group_num` seems to select how many are used. This sensor's tuning has 1 for day and 3 for night: by day only the first bank
+    was updated, at night all four. With `isp_memopt = 1` the driver forces it to 1. The value 2 was not seen.
+  - All four count the same way: 4.7 million changes between consecutive frames, all +1 or back to 0 (60 s in night mode, a person
+    spinning on an office chair).
+  - The first bank was updated both by day and at night, and it is the only one the reader uses. The reader itself was not run with
+    `isp_memopt = 0`.
 - **After the map:** three zero rows, then an unrelated striped table.
 - **Coverage:** the map covers the full sensor frame, and may reach past it (41 rows of 32 px are 1312 for a height of 1296). Neither
   framesource crops on this camera, so block (c, r) starts at sensor pixel (c × width, r × height) of a block.
@@ -150,6 +164,7 @@ with skip, grid or ROI count, and it updates every frame.
 - **Other sensors and resolutions:** the geometry is read from registers, but only 2304×1296 on two cameras of one model was seen.
 - **Other SoCs:** the T40/T41 MDNS has a reference buffer at ISP core + 0xf000 (per openimp); is there a map
   there too? The T23 and C100 drivers have the same `sta_*` names, so they may have it; not tried.
+  Asked in [open-tx-isp issue 18](https://github.com/opensensor/open-tx-isp/issues/18).
 - **End-to-end latency:** motion to box is not measured. The estimate is under one frame plus the encoder
   hand-out plus `delay_ms`.
 - **Next uses:** feeding rmd (as `[motion] algorithm`?), a rod overlay, and crop-and-detect, where the map
